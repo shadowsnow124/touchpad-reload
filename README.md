@@ -1,8 +1,6 @@
 # Touchpad Reload
 
-## Problem
-
-Laptop often have an issue where their touchpad stops responding after the laptop wakes up from sleep (or suspension). This script provides an automated solution to re-enable it.
+My Laptop often have an issue where touchpad stops responding after the laptop wakes up from sleep. This script will restart and make it work properly.
 
 ## Tested Environment
 
@@ -13,11 +11,11 @@ While tested on this specific setup, this solution might work for other laptops 
 
 ## How It Works
 
-The problem is that the touchpad's driver (specifically `i2c_hid_acpi` ) sometimes fails to load properly after the system resumes from a low-power state.
+The problem is that the touchpad's driver ( `i2c_hid_acpi` ) sometimes fails to load properly after the system resumes from a low-power state.
 
 The `touchpad-reload` script fixes this by:
 
-1.  **`sudo rmmod i2c_hid_acpi`**: This command **removes** (unloads) the `i2c_hid_acpi` kernel module (touchpad's driver) from the system memory.
+1.  **`sudo rmmod i2c_hid_acpi`**: This command **unloads** the `i2c_hid_acpi` touchpad's driver from the system memory.
 2.  **`sudo modprobe i2c_hid_acpi`**: This command then **loads** the `i2c_hid_acpi` module back into memory, forcing it to re-load and properly detect your touchpad.
 
 The script is placed in a special directory (`/lib/systemd/system-sleep/`) where `systemd` (system service manager) automatically runs scripts after a suspend/resume event. Making the script executable (`sudo chmod +x`) allows the system to run it as a program.
@@ -72,7 +70,7 @@ To remove the fix, simply delete the script file:
 
 ## Disclaimer
 
-This script involves modifying system files. While designed to be safe and effective, use it at your own risk. Always ensure you have backups of important data.
+This script involves modifying system files, use it at your own risk. Always ensure you have backups of important data.
 
 ## Contribution & Feedback
 
