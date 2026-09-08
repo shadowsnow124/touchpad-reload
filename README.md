@@ -13,10 +13,7 @@ While tested on this specific setup, this solution might work for other laptops 
 
 The problem is that the touchpad's driver ( `i2c_hid_acpi` ) sometimes fails to load properly after the system resumes from a low-power state.
 
-The `touchpad-reload` script fixes this by:
-
-1.  **`sudo rmmod i2c_hid_acpi`**: This command **unloads** the `i2c_hid_acpi` touchpad's driver from the system memory.
-2.  **`sudo modprobe i2c_hid_acpi`**: This command then **loads** the `i2c_hid_acpi` module back into memory, forcing it to re-load and properly detect your touchpad.
+The `touchpad-reload` script fixes this by load and unload the driver
 
 The script is placed in a special directory (`/lib/systemd/system-sleep/`) where `systemd` (system service manager) automatically runs scripts after a suspend/resume event. Making the script executable (`sudo chmod +x`) allows the system to run it as a program.
 
@@ -32,10 +29,10 @@ Follow these simple steps to install the touchpad fix:
 
 3.  **Move the Script to the System Directory:**
     Place the downloaded `touchpad-reload` file into the correct system directory (`/lib/systemd/system-sleep/`).
-    Assuming the file is in your `Downloads` folder, use this command:
+    use this command:
 
     ```bash
-    sudo mv ~/Downloads/touchpad-reload /lib/systemd/system-sleep/
+    sudo mv ~/touchpad-reload /lib/systemd/system-sleep/
     ```
     You will be asked for root password.
 
@@ -47,7 +44,7 @@ Follow these simple steps to install the touchpad fix:
     ```
 
 5.  **Reboot Your System:**
-    It's recommended to reboot your laptop to ensure the script works properly. Simply type in the terminal:
+    It's recommended to reboot your laptop to ensure the script works properly.:
 
     ```bash
     sudo reboot
