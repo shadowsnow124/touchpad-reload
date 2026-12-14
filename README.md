@@ -1,79 +1,91 @@
 # Touchpad Reload
 
-My Laptop often have an issue where touchpad stops responding after the laptop wakes up from sleep. This script will restart and make it work properly.
+A tiny fix for laptops whose touchpad stops working after waking from sleep.
 
-## Tested Environment
+On some laptops the touchpad driver (`i2c_hid_acpi`) doesn't come back properly after suspend, so the pointer is dead until you reboot. This script reloads that driver automatically every time the laptop wakes up, so the touchpad works again without a reboot.
 
-* **Laptop Model:** HP ENVY X360
-* **Operating System:** Zorin OS 17.3 Core
+## Tested on
 
-While tested on this specific setup, this solution might work for other laptops or Linux distributions experiencing similar touchpad issues after suspend, particularly those using the `i2c_hid_acpi` driver.
+| | |
+|---|---|
+| **Laptop** | HP ENVY x360 |
+| **OS** | Zorin OS 17.3 Core |
 
-## How It Works
+It should also work on other laptops and Linux distributions that use `systemd` and the `i2c_hid_acpi` touchpad driver. If it works on yours, please let me know (see [Feedback](#feedback)).
 
-The problem is that the touchpad's driver ( `i2c_hid_acpi` ) sometimes fails to load properly after the system resumes from a low-power state.
+### Check whether your laptop uses the same driver
 
-The `touchpad-reload` script fixes this by load and unload the driver
+```bash
+lsmod | grep i2c_hid_acpi
+```
 
-The script is placed in a special directory (`/lib/systemd/system-sleep/`) where `systemd` (system service manager) automatically runs scripts after a suspend/resume event. Making the script executable (`sudo chmod +x`) allows the system to run it as a program.
+If this prints a line starting with `i2c_hid_acpi`, the fix is likely to work for you. If it prints nothing, your touchpad uses a different driver and this script won't help as-is.
+
+## How it works
+
+`systemd` runs every executable file in `/lib/systemd/system-sleep/` twice around each sleep: once before suspending (with the argument `pre`) and once after resuming (with the argument `post`).
+
+The `touchpad-reload` script only acts on `post`, right after the laptop wakes up:
+
+```sh
+rmmod i2c_hid_acpi      # unload the touchpad driver
+modprobe i2c_hid_acpi   # load it again
+```
+
+Unloading and reloading the driver re-initializes the touchpad, the same as what happens at boot.
 
 ## Installation
 
-Follow these simple steps to install the touchpad fix:
+1. **Download the script.**
+   Download the `touchpad-reload` file from this repository. The commands below assume it is in your `Downloads` folder; change the path if you saved it somewhere else.
 
-1.  **Download the Script:**
-    Download the `touchpad-reload` file directly from this repository to your laptop (e.g., into your `Downloads` folder).
+2. **Open a terminal.**
+   Press `Ctrl` + `Alt` + `T`.
 
-2.  **Open a Terminal:**
-    Press `Ctrl + Alt + T` or oopen your terminal.
+3. **Move the script into the system-sleep folder.**
 
-3.  **Move the Script to the System Directory:**
-    Place the downloaded `touchpad-reload` file into the correct system directory (`/lib/systemd/system-sleep/`).
-    use this command:
+   ```bash
+   sudo mv ~/Downloads/touchpad-reload /lib/systemd/system-sleep/
+   ```
 
-    ```bash
-    sudo mv ~/touchpad-reload /lib/systemd/system-sleep/
-    ```
-    You will be asked for root password.
+   Enter your password when asked.
 
-4.  **Make the Script Executable:**
-    For the system to run the script, it must have executable permissions. In the terminal, run:
+4. **Make the script executable.**
+   `systemd` only runs scripts that are allowed to execute:
 
-    ```bash
-    sudo chmod +x /lib/systemd/system-sleep/touchpad-reload
-    ```
+   ```bash
+   sudo chmod +x /lib/systemd/system-sleep/touchpad-reload
+   ```
 
-5.  **Reboot Your System:**
-    It's recommended to reboot your laptop to ensure the script works properly.:
-
-    ```bash
-    sudo reboot
-    ```
-    After rebooting, you're good to go!
-
-6.  **Test the Fix (Optional):**
-    After rebooting and logging in, put your laptop to sleep. Then, wake it up. Your touchpad should now work as normal.
+5. **Test it.**
+   Put the laptop to sleep, wake it up, and check that the touchpad works. No reboot is needed; the script is picked up on the next sleep.
 
 ## Uninstall
 
-To remove the fix, simply delete the script file:
+Delete the script:
 
-1.  **Open a Terminal:** `Ctrl + Alt + T`
-2.  **Delete the script:**
-    ```bash
-    sudo rm /lib/systemd/system-sleep/touchpad-reload
-    ```
-    Enter your password and it gone!
+```bash
+sudo rm /lib/systemd/system-sleep/touchpad-reload
+```
+
+Your system goes back to its normal behavior on the next sleep.
+
+## Troubleshooting
+
+- **Touchpad still dead after waking:** make sure the file is executable with `ls -l /lib/systemd/system-sleep/touchpad-reload` (the permissions should include `x`, e.g. `-rwxr-xr-x`).
+- **Check whether the script ran:** after a sleep/wake cycle, run `journalctl -b | grep -i i2c_hid` to see if the driver was reloaded.
+- **Driver name is different:** if `lsmod | grep i2c_hid` shows a different module (e.g. `i2c_hid`), you can edit the script and replace `i2c_hid_acpi` with that name.
 
 ## Disclaimer
 
-This script involves modifying system files, use it at your own risk. Always ensure you have backups of important data.
+This script changes system files and reloads a kernel driver. Use it at your own risk, and keep backups of important data.
 
-## Contribution & Feedback
+## Feedback
 
-If this script helped you, please consider starring this repository!
-If you have any feedback, questions, or discover that this solution works on other laptop models or distributions, feel free to open an issue or reach out.
+If this helped you, please consider giving the repository a ⭐.
+
+Found a bug, have a question, or confirmed it works on another laptop or distro? Please [open an issue](https://github.com/shadowsnow124/touchpad-reload/issues).
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
