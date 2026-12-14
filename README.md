@@ -85,7 +85,3 @@ This script changes system files and reloads a kernel driver. Use it at your own
 If this helped you, please consider giving the repository a ⭐.
 
 Found a bug, have a question, or confirmed it works on another laptop or distro? Please [open an issue](https://github.com/shadowsnow124/touchpad-reload/issues).
-
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
