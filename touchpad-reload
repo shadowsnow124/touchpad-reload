@@ -1,10 +1,12 @@
 #!/bin/sh
+# Reload the touchpad driver after resume.
+MODULE=i2c_hid_acpi
 
-case "$1" in
-  post)
-    sudo rmmod i2c_hid_acpi
-    sudo modprobe i2c_hid_acpi
-    ;;
-esac
-
-exit 0
+if [ "$1" = post ]; then
+  if modprobe -r "$MODULE" && modprobe "$MODULE"; then
+    logger -t touchpad-reload "reloaded $MODULE"
+  else
+    logger -t touchpad-reload "failed to reload $MODULE"
+    exit 1
+  fi
+fi
