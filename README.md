@@ -28,11 +28,11 @@ If this prints a line starting with `i2c_hid_acpi`, the fix is likely to work fo
 The `touchpad-reload` script only acts on `post`, right after the laptop wakes up:
 
 ```sh
-rmmod i2c_hid_acpi      # unload the touchpad driver
-modprobe i2c_hid_acpi   # load it again
+modprobe -r i2c_hid_acpi   # unload the touchpad driver
+modprobe i2c_hid_acpi      # load it again
 ```
 
-Unloading and reloading the driver re-initializes the touchpad, the same as what happens at boot.
+Unloading and reloading the driver re-initializes the touchpad, the same as what happens at boot. The script then writes the result, success or failure, to the system log.
 
 ## Installation
 
@@ -42,22 +42,15 @@ Unloading and reloading the driver re-initializes the touchpad, the same as what
 2. **Open a terminal.**
    Press `Ctrl` + `Alt` + `T`.
 
-3. **Move the script into the system-sleep folder.**
+3. **Install the script.**
 
    ```bash
-   sudo mv ~/Downloads/touchpad-reload /lib/systemd/system-sleep/
+   sudo install -m 755 ~/Downloads/touchpad-reload /lib/systemd/system-sleep/
    ```
 
-   Enter your password when asked.
+   Enter your password when asked. This copies the script into the system-sleep folder, makes it executable, and makes `root` its owner. The owner matters because `systemd` runs the script as root, so other programs must not be able to change it.
 
-4. **Make the script executable.**
-   `systemd` only runs scripts that are allowed to execute:
-
-   ```bash
-   sudo chmod +x /lib/systemd/system-sleep/touchpad-reload
-   ```
-
-5. **Test it.**
+4. **Test it.**
    Put the laptop to sleep, wake it up, and check that the touchpad works. No reboot is needed; the script is picked up on the next sleep.
 
 ## Uninstall
@@ -72,9 +65,9 @@ Your system goes back to its normal behavior on the next sleep.
 
 ## Troubleshooting
 
-- **Touchpad still dead after waking:** make sure the file is executable with `ls -l /lib/systemd/system-sleep/touchpad-reload` (the permissions should include `x`, e.g. `-rwxr-xr-x`).
-- **Check whether the script ran:** after a sleep/wake cycle, run `journalctl -b | grep -i i2c_hid` to see if the driver was reloaded.
-- **Driver name is different:** if `lsmod | grep i2c_hid` shows a different module (e.g. `i2c_hid`), you can edit the script and replace `i2c_hid_acpi` with that name.
+- **Touchpad still dead after waking:** make sure the file is executable and owned by `root` with `ls -l /lib/systemd/system-sleep/touchpad-reload` (it should start with `-rwxr-xr-x` and show `root root`).
+- **Check whether the script ran:** after a sleep/wake cycle, run `journalctl -b -t touchpad-reload`. It should say `reloaded i2c_hid_acpi`; `failed to reload` means the driver could not be unloaded or loaded again.
+- **Driver name is different:** if `lsmod | grep i2c_hid` shows a different module (e.g. `i2c_hid`), change the `MODULE=` line in the script to that name and install it again.
 
 ## Disclaimer
 
